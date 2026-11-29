@@ -65,9 +65,9 @@ jobs:
         sudo chown $USER:$GROUPS /workdir
         
     - name: 确保 GNU install 可用
-        env:
+      env:
         DEBIAN_FRONTEND: noninteractive
-       run: |
+      run: |
         if install --version 2>/dev/null | grep -q 'GNU'; then
           echo "✔ GNU install 已存在: $(install --version | head -1)"
           exit 0
