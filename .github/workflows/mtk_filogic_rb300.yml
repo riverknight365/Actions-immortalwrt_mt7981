@@ -64,6 +64,28 @@ jobs:
         sudo mkdir -p /workdir
         sudo chown $USER:$GROUPS /workdir
 
+      - name: 确保 GNU install 可用
+      env:
+        DEBIAN_FRONTEND: noninteractive
+      run: |
+        if install --version 2>/dev/null | grep -q 'GNU'; then
+          echo "✔ GNU install 已存在: $(install --version | head -1)"
+          exit 0
+        fi
+
+        echo "✘ 未检测到 GNU install，正在安装 coreutils..."
+        # 初始化步骤已清理 apt lists，必须重新 update
+        sudo -E apt-get -qq update -y
+        sudo -E apt-get -qq install -y coreutils
+
+        if install --version 2>/dev/null | grep -q 'GNU'; then
+          echo "✔ GNU install 安装成功: $(install --version | head -1)"
+        else
+          echo "✘ GNU install 安装后仍不可用，请检查 PATH: $PATH" >&2
+          which install || true
+          exit 1
+        fi
+
     - name: 检查空间使用情况（清理情况）
       if: (!cancelled())
       run: df -hT
